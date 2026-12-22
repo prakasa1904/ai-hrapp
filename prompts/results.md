@@ -16,3 +16,19 @@ what that says about the model's limits.
 | 08 | features-fix-types | ~32K | 0 | pass (112/112 tests) / pass | Replaced both hand-written `FieldApi` aliases with `AnyFieldApi`, removed a dead helper, and updated two stale expectations in `http.test.ts` that the change surfaced. One shortcut: a `field.state.value as string` cast. Couldn't stop its own dev server again (sandbox blocks `kill`). Small, precise prompts finish cleanly. |
 | 09 | fix-detail-route-and-departments-grid | ~84K | 0 | pass (112/112) / pass | Fixed the profile page correctly: renamed the route to `employees_.$employeeId.tsx` (un-nested) and regenerated the route tree. Rightly reported that the dashboard and leave links the prompt mentioned don't exist. The grid fix (`min-w-0` on the content column) was a real fix but not the whole one. A browser check still showed a 15px horizontal overflow from a card's header row. Codex couldn't check visually: its sandbox can't launch a browser. **Limit: no visual feedback. CSS fixes are reasoned, not observed, so a browser check (by a person or a harness tool) is needed.** |
 | 10 | fix-department-card-overflow | ~22K | 0 | pass (112/112) / pass | Given the measured element (a card's header row, 284px wide in a 260px card), it fixed it exactly: `min-w-0 flex-1` on the row, `min-w-0 truncate` on the title, `shrink-0` on the icon, and removed the conflicting default padding from the shared `CardHeader`. Browser check: no horizontal overflow at 1280px or 1440px, long names truncate, other cards unaffected. **Precise, measured bug reports give one-shot fixes.** |
+| 11 | initial-commit-and-push | ~22K peak context (262K input in total) | 0 | pass / pass | Run with `danger-full-access` by a person (the sandbox blocks `.git` writes). Widened `.gitignore` to the whole `data/` folder plus `.tanstack/` and `.env*`, ran check and build, staged 149 files, scanned the staged diff for database files and keys, committed `feat: initial People Hub HR app` with the given message (no attribution) and pushed `main`. 15 requests, no problems. A first attempt by the user failed before Codex started (no session was logged), and a re-run worked. |
+
+## Summary
+
+- **12 Codex runs** to build the app (01–11, with 03 run twice).
+- **5 ended early:**
+  - 3 on leaked or garbled tool calls: 02 at ~210K context, 06 at ~65K, 07 at ~145K;
+  - 1 on an invented tool on the first turn (03 try 1);
+  - 1 on the daily token quota (04).
+  Every one was recovered with a short follow-up prompt.
+- **Codex fixed every TypeScript, lint and test failure it was told about.** It needed exact causes (import depth,
+  generic types) or the correct library APIs (TanStack Form v1, Router 1.171) to do it in one run.
+- **Bugs found only outside Codex:** all layout bugs (sidebar height, headcount bars, card overflow) and the
+  employee profile route. Codex can't see the UI. A browser check plus measured details fixed each in one more run.
+- **Final state:** `npm run check` (typecheck, lint, 500-line limit, 112 tests) and `npm run build` pass; every file
+  is under 500 lines; frontend and API run on one port (3100).
